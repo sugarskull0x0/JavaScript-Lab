@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JavaScript Kickstart Guide</title>
+
+<!-- Highlight.js (CDN) with a Mocha-compatible dark theme -->
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/base16/black-metal-bathory.min.css" />
+<script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
+
+<style>
+  /* ===========================================================
+     Catppuccin Mocha palette
+     =========================================================== */
+  :root {
+    --base:      #1e1e2e;
+    --mantle:    #181825;
+    --crust:     #11111b;
+    --surface0:  #313244;
+    --surface1:  #45475a;
+    --surface2:  #585b70;
+    --overlay0:  #6c7086;
+    --overlay1:  #7f849c;
+    --subtext0:  #a6adc8;
+    --subtext1:  #bac2de;
+    --text:      #cdd6f4;
+    --rosewater: #f5e0dc;
+    --flamingo:  #f2cdcd;
+    --pink:      #f5c2e7;
+    --mauve:     #cba6f7;
+    --red:       #f38ba8;
+    --maroon:    #eba0ac;
+    --peach:     #fab387;
+    --yellow:    #f9e2af;
+    --green:     #a6e3a1;
+    --teal:      #94e2d5;
+    --sky:       #89dceb;
+    --sapphire:  #74c7ec;
+    --blue:      #89b4fa;
+    --lavender:  #b4befe;
+  }
+
+  /* ===========================================================
+     Base & layout
+     =========================================================== */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--base);
+    color: var(--text);
+    line-height: 1.65;
+    font-size: 16px;
+  }
+  ::selection { background: var(--mauve); color: var(--crust); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--mantle); }
+  ::-webkit-scrollbar-thumb { background: var(--surface1); border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--surface2); }
+
+  /* ===========================================================
+     Header
+     =========================================================== */
+  header.page-header {
+    background: linear-gradient(135deg, var(--mantle), var(--crust));
+    padding: 2.5rem 2rem;
+    border-bottom: 1px solid var(--surface0);
+    position: relative;
+    overflow: hidden;
+  }
+  header.page-header::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    right: -10%;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, var(--mauve) 0%, transparent 70%);
+    opacity: 0.15;
+    pointer-events: none;
+  }
+  header.page-header h1 {
+    margin: 0 0 0.4rem 0;
+    font-size: 2.6rem;
+    font-weight: 800;
+    color: var(--mauve);
+    letter-spacing: -0.5px;
+    background: linear-gradient(120deg, var(--mauve), var(--blue), var(--teal));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header.page-header h1 .title-accent {
+    -webkit-text-fill-color: var(--peach);
+    color: var(--peach);
+    margin-left: 0.3rem;
+    font-size: 1.6rem;
+    vertical-align: middle;
+  }
+  header.page-header .tagline {
+    margin: 0;
+    font-size: 1.05rem;
+    color: var(--subtext0);
+  }
+  header.page-header .tagline em {
+    color: var(--peach);
+    font-style: normal;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.95em;
+  }
+  header.page-header .badge {
+    display: inline-block;
+    margin-top: 0.8rem;
+    padding: 0.25rem 0.7rem;
+    font-size: 0.8rem;
+    background: var(--surface0);
+    color: var(--teal);
+    border-radius: 999px;
+    border: 1px solid var(--surface1);
+  }
+
+  /* ===========================================================
+     Creator banner
+     =========================================================== */
+  .creator-banner {
+    background: var(--mantle);
+    border-bottom: 1px solid var(--surface0);
+    padding: 1rem 2rem;
+  }
+  .creator-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .creator-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--mauve), var(--blue));
+    color: var(--crust);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 10px rgba(203, 166, 247, 0.25);
+  }
+  .creator-meta { line-height: 1.3; }
+  .creator-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--overlay1);
+  }
+  .creator-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--lavender);
+  }
+  .creator-role {
+    font-size: 0.85rem;
+    color: var(--subtext0);
+  }
+
+  /* ===========================================================
+     Layout grid
+     =========================================================== */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  /* ===========================================================
+     Sidebar
+     =========================================================== */
+  aside.sidebar {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+    background: var(--mantle);
+    border: 1px solid var(--surface0);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  aside.sidebar h3 {
+    margin: 0.5rem 0 0.5rem;
+    color: var(--peach);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    padding-left: 0.6rem;
+  }
+  aside.sidebar h3:first-child { margin-top: 0; }
+  aside.sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem 0;
+  }
+  aside.sidebar li a {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    margin: 2px 0;
+    color: var(--subtext0);
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    border-left: 2px solid transparent;
+    transition: all 0.15s ease;
+  }
+  aside.sidebar li a:hover {
+    background: var(--surface0);
+    color: var(--text);
+  }
+  aside.sidebar li a.active {
+    background: var(--surface0);
+    color: var(--lavender);
+    border-left-color: var(--mauve);
+    font-weight: 600;
+  }
+
+  /* Mobile toggle */
+  .sidebar-toggle {
+    display: none;
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 100;
+    background: var(--mauve);
+    color: var(--crust);
+    border: none;
+    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+    font-size: 1.4rem;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+
+  /* ===========================================================
+     Main content
+     =========================================================== */
+  main.content {
+    min-width: 0;
+  }
+  section.topic {
+    background: var(--mantle);
+    border: 1px solid var(--surface0);
+    border-radius: 12px;
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.5rem;
+    scroll-margin-top: 1rem;
+  }
+  section.topic h2 {
+    color: var(--blue);
+    margin: 0 0 0.4rem 0;
+    font-size: 1.5rem;
+    border-bottom: 1px dashed var(--surface1);
+    padding-bottom: 0.5rem;
+  }
+  section.topic h2 .num {
+    color: var(--overlay1);
+    font-weight: 400;
+    margin-right: 0.5rem;
+    font-size: 1.1rem;
+  }
+  section.topic p {
+    color: var(--subtext1);
+    margin: 0.6rem 0;
+  }
+  section.topic strong { color: var(--yellow); }
+  section.topic code:not(pre code) {
+    background: var(--surface0);
+    color: var(--peach);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.88em;
+    font-family: 'Fira Code', 'Consolas', monospace;
+  }
+  section.topic ul, section.topic ol { color: var(--subtext1); }
+  section.topic table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    background: var(--base);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  section.topic th, section.topic td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--surface0);
+    text-align: left;
+  }
+  section.topic th {
+    background: var(--surface0);
+    color: var(--lavender);
+    font-weight: 600;
+  }
+  section.topic tr:last-child td { border-bottom: none; }
+
+  /* Section type label */
+  .topic-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 4px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    font-weight: 600;
+  }
+  .tag-foundation { background: var(--surface0); color: var(--sapphire); }
+  .tag-dom        { background: var(--surface0); color: var(--green); }
+
+  /* ===========================================================
+     Code blocks
+     =========================================================== */
+  pre {
+    background: var(--crust) !important;
+    border: 1px solid var(--surface0);
+    border-radius: 8px;
+    padding: 1rem 1.2rem !important;
+    overflow-x: auto;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    position: relative;
+  }
+  pre code {
+    font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+    background: transparent !important;
+    padding: 0 !important;
+    color: var(--text);
+  }
+  pre::before {
+    content: "JS";
+    position: absolute;
+    top: 0.4rem;
+    right: 0.6rem;
+    font-size: 0.7rem;
+    color: var(--overlay0);
+    font-family: monospace;
+    letter-spacing: 1px;
+  }
+
+  /* ===========================================================
+     Live demo
+     =========================================================== */
+  .demo {
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--base);
+    border: 1px dashed var(--surface2);
+    border-radius: 8px;
+  }
+  .demo-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: var(--green);
+    margin-bottom: 0.6rem;
+    font-weight: 700;
+  }
+  .demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .demo button, .demo input[type="text"], .demo input[type="number"] {
+    font-family: inherit;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--surface2);
+  }
+  .demo button {
+    background: var(--mauve);
+    color: var(--crust);
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .demo button:hover { background: var(--lavender); }
+  .demo button:active { transform: translateY(1px); }
+  .demo button.alt { background: var(--teal); }
+  .demo button.alt:hover { background: var(--sky); }
+  .demo button.warn { background: var(--peach); }
+  .demo button.warn:hover { background: var(--yellow); }
+  .demo input[type="text"], .demo input[type="number"] {
+    background: var(--surface0);
+    color: var(--text);
+    min-width: 0;
+    flex: 1 1 120px;
+  }
+  .demo input:focus {
+    outline: none;
+    border-color: var(--blue);
+  }
+  .output {
+    background: var(--crust);
+    border: 1px solid var(--surface0);
+    border-radius: 6px;
+    padding: 0.8rem 1rem;
+    margin-top: 0.5rem;
+    min-height: 2.2rem;
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.88rem;
+    color: var(--green);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .output:empty::before {
+    content: "// output will appear here";
+    color: var(--overlay0);
+    font-style: italic;
+  }
+  .output .label    { color: var(--sapphire); }
+  .output .num      { color: var(--peach); }
+  .output .str      { color: var(--green); }
+  .output .err      { color: var(--red); }
+  .output .info     { color: var(--subtext0); }
+
+  /* Simulated popup box (no alert/confirm/prompt) */
+  .fake-popup {
+    background: var(--surface0);
+    border: 1px solid var(--surface2);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 0.5rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .fake-popup .pp-title {
+    color: var(--yellow);
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .fake-popup .pp-actions {
+    margin-top: 0.6rem;
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  /* ===========================================================
+     Footer
+     =========================================================== */
+  footer.page-footer {
+    text-align: center;
+    padding: 2rem 1rem 2.5rem;
+    color: var(--subtext0);
+    border-top: 1px solid var(--surface0);
+    background: var(--mantle);
+    margin-top: 2rem;
+  }
+  footer.page-footer strong { color: var(--mauve); }
+  footer.page-footer .sub {
+    font-size: 0.85rem;
+    color: var(--overlay1);
+    margin-top: 0.3rem;
+  }
+
+  /* ===========================================================
+     Responsive
+     =========================================================== */
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+      padding: 1rem;
+    }
+    aside.sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 280px;
+      height: 100vh;
+      max-height: 100vh;
+      border-radius: 0;
+      z-index: 99;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+    }
+    aside.sidebar.open { transform: translateX(0); }
+    .sidebar-toggle { display: block; }
+    section.topic { padding: 1.2rem; }
+    header.page-header { padding: 1.8rem 1.2rem; }
+    header.page-header h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="page-header">
+  <h1>JavaScript Kickstart Guide</h1>
+  <p class="tagline">From <em>document.write</em> to the DOM — your launchpad into JavaScript</p>
+  <span class="badge">Introduction to Web Technology · Foundations + DOM</span>
+</header>
+
+<!-- ============ CREATOR BANNER ============ -->
+<div class="creator-banner">
+  <div class="creator-inner">
+    <div class="creator-avatar">KS</div>
+    <div class="creator-meta">
+      <div class="creator-label">Created by</div>
+      <div class="creator-name">Khaled Sokkar</div>
+      <div class="creator-role">Teaching Assistant at FCAI · Offensive Security Engineer</div>
+    </div>
+  </div>
+</div>
+
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle navigation">☰</button>
+
+<!-- ============ LAYOUT ============ -->
+<div class="layout">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar" id="sidebar">
+    <h3>Part 1 · Foundations</h3>
+    <ul>
+      <li><a href="#what-is-js">1. What is JavaScript</a></li>
+      <li><a href="#html-css-js">2. HTML + CSS + JS</a></li>
+      <li><a href="#embedding">3. Embedding JS</a></li>
+      <li><a href="#first-script">4. First Script</a></li>
+      <li><a href="#terminology">5. Terminology</a></li>
+      <li><a href="#objects-properties">6. Objects &amp; Properties</a></li>
+      <li><a href="#methods">7. Methods</a></li>
+      <li><a href="#variables">8. Variables</a></li>
+      <li><a href="#data-types">9. Data Types</a></li>
+      <li><a href="#functions">10. Functions</a></li>
+      <li><a href="#math-object">11. Math Object</a></li>
+      <li><a href="#if-statements">12. If Statements</a></li>
+      <li><a href="#logical-operators">13. Logical Operators</a></li>
+      <li><a href="#popup-boxes">14. Popup Boxes</a></li>
+      <li><a href="#string-operations">15. Strings &amp; Conversion</a></li>
+      <li><a href="#loops">16. Loops</a></li>
+    </ul>
+    <h3>Part 2 · Events &amp; DOM</h3>
+    <ul>
+      <li><a href="#events-overview">17. When JS Runs</a></li>
+      <li><a href="#form-events">18. Form Events</a></li>
+      <li><a href="#onclick">19. onClick</a></li>
+      <li><a href="#onload">20. onload</a></li>
+      <li><a href="#innerhtml">21. innerHTML</a></li>
+      <li><a href="#getelementbyid">22. getElementById</a></li>
+      <li><a href="#external-js">23. External .js</a></li>
+      <li><a href="#form-data">24. Reading Form Data</a></li>
+      <li><a href="#form-conversion">25. Form Type Conversion</a></li>
+      <li><a href="#date-object">26. Date Object</a></li>
+    </ul>
+  </aside>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="content">
+
+  <!-- ====== 1. What is JS ====== -->
+  <section class="topic" id="what-is-js">
+    <h2><span class="num">01</span>What is JavaScript? <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>JavaScript is a <strong>client-side scripting language</strong> embedded directly inside HTML pages. The browser downloads the page and executes the JavaScript locally — no extra server round-trip is required to run it.</p>
+    <p>Despite the similar name, JavaScript is <strong>not Java</strong>. Java is a compiled, statically-typed, general-purpose language. JavaScript is interpreted by the browser, dynamically typed, and was originally designed to add interactivity to web pages.</p>
+    <pre><code class="language-html">&lt;!-- A web page with a tiny JavaScript embedded inside it --&gt;
+&lt;html&gt;
+  &lt;body&gt;
+    &lt;script&gt;
+      // This runs in the browser, on the user's machine.
+      var greeting = "Hello from JavaScript!";
+    &lt;/script&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  </section>
+
+  <!-- ====== 2. HTML CSS JS ====== -->
+  <section class="topic" id="html-css-js">
+    <h2><span class="num">02</span>HTML + CSS + JS Roles <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>A modern web page is built from three cooperating languages:</p>
+    <table>
+      <tr><th>Language</th><th>Role</th><th>Analogy</th></tr>
+      <tr><td><code>HTML</code></td><td>Structure &amp; content</td><td>The skeleton of the page</td></tr>
+      <tr><td><code>CSS</code></td><td>Presentation &amp; layout</td><td>The clothes &amp; styling</td></tr>
+      <tr><td><code>JS</code></td><td>Behavior &amp; interactivity</td><td>The muscles that move things</td></tr>
+    </table>
+    <pre><code class="language-html">&lt;h1 id="title"&gt;Hello&lt;/h1&gt;                 &lt;!-- HTML: structure --&gt;
+&lt;style&gt; #title { color: tomato; } &lt;/style&gt;  &lt;!-- CSS: looks    --&gt;
+&lt;script&gt;
+  document.getElementById("title").textContent = "Hi!"; // JS: behavior
+&lt;/script&gt;</code></pre>
+  </section>
+
+  <!-- ====== 3. Embedding ====== -->
+  <section class="topic" id="embedding">
+    <h2><span class="num">03</span>Embedding JavaScript <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>JavaScript can be placed in three locations:</p>
+    <ul>
+      <li>Inside the <code>&lt;head&gt;</code> — runs before the body is parsed (good for declarations).</li>
+      <li>Inside the <code>&lt;body&gt;</code> — runs in order while the body loads.</li>
+      <li>In an <strong>external <code>.js</code> file</strong> — loaded with <code>&lt;script src="..."&gt;</code>.</li>
+    </ul>
+    <pre><code class="language-html">&lt;head&gt;
+  &lt;script&gt;
+    function sayHi() { /* declared early, called later */ }
+  &lt;/script&gt;
+&lt;/head&gt;
+
+&lt;body&gt;
+  &lt;script&gt; sayHi(); &lt;/script&gt;        &lt;!-- inline --&gt;
+  &lt;script src="app.js"&gt;&lt;/script&gt;   &lt;!-- external --&gt;
+&lt;/body&gt;</code></pre>
+  </section>
+
+  <!-- ====== 4. First Script ====== -->
+  <section class="topic" id="first-script">
+    <h2><span class="num">04</span>First Script: <code>document.write()</code> <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>Historically, the very first JavaScript example writes directly into the page using <code>document.write()</code>. It writes raw HTML to the document stream at the position the script appears.</p>
+    <pre><code class="language-html">&lt;script&gt;
+  document.write("&lt;h2&gt;Welcome to JavaScript!&lt;/h2&gt;");
+  document.write("Today is a great day to code.");
+&lt;/script&gt;</code></pre>
+    <p>⚠️ <strong>Warning:</strong> <code>document.write()</code> is fine as a teaching example, but in real pages it can overwrite the entire document if called after the page is loaded. Modern code uses <code>innerHTML</code> or <code>textContent</code> instead.</p>
+  </section>
+
+  <!-- ====== 5. Terminology ====== -->
+  <section class="topic" id="terminology">
+    <h2><span class="num">05</span>Core Terminology <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>Before going further, the vocabulary used throughout the course:</p>
+    <table>
+      <tr><th>Term</th><th>Meaning</th></tr>
+      <tr><td>Object</td><td>A thing with properties &amp; methods (e.g. <code>document</code>).</td></tr>
+      <tr><td>Property</td><td>A value stored on an object (e.g. <code>document.title</code>).</td></tr>
+      <tr><td>Method</td><td>A function that belongs to an object (e.g. <code>document.write()</code>).</td></tr>
+      <tr><td>Variable</td><td>A named container for data.</td></tr>
+      <tr><td>Expression</td><td>Anything that produces a value (<code>3 + 4</code>, <code>"hi" + name</code>).</td></tr>
+      <tr><td>Function</td><td>A reusable block of code, possibly with inputs and an output.</td></tr>
+      <tr><td>Event</td><td>Something the user (or browser) does — click, load, submit…</td></tr>
+    </table>
+    <pre><code class="language-javascript">// Each term in action:
+var name = "Sara";                          // variable
+var greeting = "Hi, " + name;               // expression
+function greet(p) { return "Hi, " + p; }    // function
+document.title = greeting;                  // property (on document)
+document.write(greet(name));                // method  (on document)
+// "click" is an event the user fires.</code></pre>
+  </section>
+
+  <!-- ====== 6. Objects & Properties ====== -->
+  <section class="topic" id="objects-properties">
+    <h2><span class="num">06</span>Objects &amp; Properties — Dot Syntax <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>An <strong>object</strong> groups related data together. You read or write its properties with the <strong>dot syntax</strong>: <code>object.property</code>.</p>
+    <pre><code class="language-javascript">// The browser gives us several built-in objects:
+document.title          // current page title  (property)
+document.bgColor        // background color    (legacy property)
+window.innerWidth       // browser width in px (property)
+
+// We can also create our own objects:
+var student = {
+  name: "Omar",
+  grade: 92
+};
+student.name;           // "Omar"
+student.grade = 95;     // we can overwrite a property</code></pre>
+  </section>
+
+  <!-- ====== 7. Methods ====== -->
+  <section class="topic" id="methods">
+    <h2><span class="num">07</span>Methods <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>A <strong>method</strong> is a function attached to an object — it performs an action. You call it with parentheses: <code>object.method(arguments)</code>.</p>
+    <pre><code class="language-javascript">document.write("Hello");        // method on document
+"hello".toUpperCase();          // method on a string  -> "HELLO"
+Math.sqrt(16);                  // method on Math      -> 4
+[3, 1, 2].sort();               // method on an array  -> [1,2,3]</code></pre>
+  </section>
+
+  <!-- ====== 8. Variables ====== -->
+  <section class="topic" id="variables">
+    <h2><span class="num">08</span>Variables <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>Variables are declared with the <code>var</code> keyword. JavaScript is <strong>loosely typed</strong> — you do <em>not</em> declare the type. It is also <strong>case-sensitive</strong>, and statements typically end with a semicolon.</p>
+    <pre><code class="language-javascript">var age = 21;          // number, no "int" keyword needed
+var name = "Lina";     // string
+var isOpen = true;     // boolean
+
+// Case sensitive — these are TWO different variables:
+var Total = 5;
+var total = 9;
+
+// Semicolons end statements
+var x = 10; var y = 20; var z = x + y;</code></pre>
+  </section>
+
+  <!-- ====== 9. Data Types ====== -->
+  <section class="topic" id="data-types">
+    <h2><span class="num">09</span>Data Types <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>The basic data types you will use in the course:</p>
+    <ul>
+      <li><strong>Number</strong> — integers and decimals: <code>5</code>, <code>3.14</code>, <code>-7</code>.</li>
+      <li><strong>Boolean</strong> — <code>true</code> or <code>false</code>.</li>
+      <li><strong>String</strong> — text in quotes: <code>"hi"</code> or <code>'hi'</code>.</li>
+      <li><strong>Array</strong> — an ordered list of values.</li>
+    </ul>
+    <pre><code class="language-javascript">var n   = 42;                       // number
+var pi  = 3.14;                     // number
+var ok  = true;                     // boolean
+var msg = "Hello, world";           // string
+var fruits = ["apple", "banana", "cherry"];  // array
+
+fruits[0];        // "apple"   — arrays are zero-indexed
+fruits.length;    // 3</code></pre>
+  </section>
+
+  <!-- ====== 10. Functions ====== -->
+  <section class="topic" id="functions">
+    <h2><span class="num">10</span>Functions <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>A function packages reusable behavior. It can take <strong>parameters</strong>, may <strong>return</strong> a value, and inside any function the special <code>arguments</code> array contains every value that was actually passed in.</p>
+    <pre><code class="language-javascript">function add(a, b) {
+  return a + b;        // returns a value
+}
+add(3, 4);             // 7
+
+function greet(name) {
+  document.write("Hi, " + name);   // no return — just acts
+}
+
+// The 'arguments' array holds every passed value, even extras:
+function sumAll() {
+  var total = 0;
+  for (var i = 0; i &lt; arguments.length; i++) {
+    total += arguments[i];
+  }
+  return total;
+}
+sumAll(1, 2, 3, 4);    // 10</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — call <code>sumAll()</code></div>
+      <div class="demo-controls">
+        <input type="text" id="sumInput" placeholder="comma-separated numbers, e.g. 1,2,3,4" />
+        <button onclick="runSumAll()">Run sumAll()</button>
+      </div>
+      <div class="output" id="sumOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 11. Math Object ====== -->
+  <section class="topic" id="math-object">
+    <h2><span class="num">11</span>The Math Object <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>The built-in <code>Math</code> object provides common mathematical operations.</p>
+    <pre><code class="language-javascript">Math.sqrt(25);       // 5         — square root
+Math.max(3, 9, 5);   // 9         — largest argument
+Math.pow(2, 10);     // 1024      — 2 to the power of 10
+Math.round(4.6);     // 5         — round to nearest int
+Math.floor(4.9);     // 4         — round DOWN
+Math.random();       // 0…0.999…  — random fraction
+
+// Random integer between 1 and 6 (a die roll):
+Math.floor(Math.random() * 6) + 1;</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — roll a die</div>
+      <div class="demo-controls">
+        <button onclick="runDieRoll()">🎲 Roll</button>
+        <button class="alt" onclick="runMathDemo()">Run all Math examples</button>
+      </div>
+      <div class="output" id="mathOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 12. If statements ====== -->
+  <section class="topic" id="if-statements">
+    <h2><span class="num">12</span>If Statements &amp; Comparison Operators <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>Conditional logic uses <code>if</code> / <code>else if</code> / <code>else</code> together with comparison operators:</p>
+    <table>
+      <tr><th>Operator</th><th>Meaning</th></tr>
+      <tr><td><code>==</code></td><td>Equal (loose)</td></tr>
+      <tr><td><code>===</code></td><td>Equal in value <em>and</em> type (strict)</td></tr>
+      <tr><td><code>!=</code> / <code>!==</code></td><td>Not equal</td></tr>
+      <tr><td><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code></td><td>Less / greater / or equal</td></tr>
+    </table>
+    <pre><code class="language-javascript">var grade = 78;
+
+if (grade &gt;= 90)      { document.write("A"); }
+else if (grade &gt;= 80) { document.write("B"); }
+else if (grade &gt;= 70) { document.write("C"); }
+else                  { document.write("F"); }</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — grade classifier</div>
+      <div class="demo-controls">
+        <input type="number" id="gradeInput" placeholder="enter a grade 0–100" />
+        <button onclick="runGrade()">Classify</button>
+      </div>
+      <div class="output" id="gradeOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 13. Logical operators ====== -->
+  <section class="topic" id="logical-operators">
+    <h2><span class="num">13</span>Logical Operators <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>Combine multiple conditions using <code>&amp;&amp;</code> (AND), <code>||</code> (OR), and <code>!</code> (NOT).</p>
+    <pre><code class="language-javascript">var age   = 22;
+var hasID = true;
+
+if (age &gt;= 18 &amp;&amp; hasID) { /* both must be true */ }
+if (age &lt; 13 || age &gt; 65) { /* either is enough */ }
+if (!hasID)               { /* negation */ }</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — entry policy</div>
+      <div class="demo-controls">
+        <input type="number" id="ageInput" placeholder="age" />
+        <button onclick="runLogic(true)">With ID</button>
+        <button class="warn" onclick="runLogic(false)">Without ID</button>
+      </div>
+      <div class="output" id="logicOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 14. Popup boxes ====== -->
+  <section class="topic" id="popup-boxes">
+    <h2><span class="num">14</span>Standard Popup Boxes <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>JavaScript provides three classic popup helpers. (The live demos below <strong>simulate</strong> them with styled boxes so the page never freezes the tab.)</p>
+    <ul>
+      <li><code>alert(msg)</code> — shows a message, only OK.</li>
+      <li><code>confirm(msg)</code> — shows a question, returns <code>true</code> / <code>false</code>.</li>
+      <li><code>prompt(msg, default)</code> — asks for text, returns the input or <code>null</code>.</li>
+    </ul>
+    <pre><code class="language-javascript">alert("Welcome!");
+
+var ok = confirm("Delete this file?");
+if (ok) { /* user clicked OK */ }
+
+var name = prompt("What is your name?", "Guest");
+document.write("Hello " + name);</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — simulated popups</div>
+      <div class="demo-controls">
+        <button onclick="simAlert()">alert()</button>
+        <button class="alt" onclick="simConfirm()">confirm()</button>
+        <button class="warn" onclick="simPrompt()">prompt()</button>
+      </div>
+      <div id="popupArea"></div>
+      <div class="output" id="popupOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 15. String operations ====== -->
+  <section class="topic" id="string-operations">
+    <h2><span class="num">15</span>String Operations &amp; Type Conversion <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>The <code>+</code> operator joins strings (concatenation). When you read user input, everything comes in as a <strong>string</strong> — convert it using <code>parseInt()</code> or <code>parseFloat()</code>. A failed conversion produces <code>NaN</code> (Not a Number).</p>
+    <pre><code class="language-javascript">var a = "5";
+var b = "3";
+a + b;              // "53"   — string concatenation!
+parseInt(a) + parseInt(b);    // 8
+parseFloat("3.14");           // 3.14
+parseInt("hello");            // NaN
+isNaN(parseInt("hello"));     // true</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — convert &amp; add</div>
+      <div class="demo-controls">
+        <input type="text" id="strA" placeholder='first  (try "5")' />
+        <input type="text" id="strB" placeholder='second (try "3")' />
+        <button onclick="runStringDemo()">Add as numbers</button>
+        <button class="alt" onclick="runConcatDemo()">Add as strings</button>
+      </div>
+      <div class="output" id="strOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 16. Loops ====== -->
+  <section class="topic" id="loops">
+    <h2><span class="num">16</span>Loops <span class="topic-tag tag-foundation">Foundation</span></h2>
+    <p>Loops repeat a block of code. JavaScript has three classic forms:</p>
+    <pre><code class="language-javascript">// for — when you know how many iterations
+for (var i = 1; i &lt;= 5; i++) {
+  document.write(i + " ");
+}
+
+// while — repeat while a condition is true
+var n = 1;
+while (n &lt;= 5) {
+  document.write(n + " ");
+  n++;
+}
+
+// do…while — runs at least once, checks at the end
+var k = 1;
+do {
+  document.write(k + " ");
+  k++;
+} while (k &lt;= 5);</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — run each loop type</div>
+      <div class="demo-controls">
+        <input type="number" id="loopN" placeholder="how many?" value="5" />
+        <button onclick="runLoop('for')">for</button>
+        <button class="alt" onclick="runLoop('while')">while</button>
+        <button class="warn" onclick="runLoop('do')">do…while</button>
+      </div>
+      <div class="output" id="loopOutput"></div>
+    </div>
+  </section>
+
+  <!-- ===================================================== -->
+  <!-- ===============  PART 2 — DOM/EVENTS ================ -->
+  <!-- ===================================================== -->
+
+  <!-- ====== 17. Events overview ====== -->
+  <section class="topic" id="events-overview">
+    <h2><span class="num">17</span>When Does JavaScript Run? <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>JavaScript runs either <strong>when the page loads</strong> (top-to-bottom evaluation of <code>&lt;script&gt;</code> tags) or in response to an <strong>event</strong> fired by the user or the browser. Events are the heart of interactive pages.</p>
+    <pre><code class="language-html">&lt;!-- Runs once, while the page is being parsed --&gt;
+&lt;script&gt; var startTime = new Date(); &lt;/script&gt;
+
+&lt;!-- Runs every time the user clicks the button --&gt;
+&lt;button onclick="alert('clicked!')"&gt;Click me&lt;/button&gt;</code></pre>
+  </section>
+
+  <!-- ====== 18. Form events ====== -->
+  <section class="topic" id="form-events">
+    <h2><span class="num">18</span>Common Form Events <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>The most frequently used events on form elements:</p>
+    <table>
+      <tr><th>Event</th><th>Fires when…</th></tr>
+      <tr><td><code>onClick</code></td><td>The user clicks an element (typical for buttons).</td></tr>
+      <tr><td><code>onChange</code></td><td>The value of an input/select changes and loses focus.</td></tr>
+      <tr><td><code>onSubmit</code></td><td>A form is being submitted (great for validation).</td></tr>
+      <tr><td><code>onFocus</code></td><td>An input gains focus.</td></tr>
+      <tr><td><code>onBlur</code></td><td>An input loses focus.</td></tr>
+      <tr><td><code>onMouseOver</code></td><td>The mouse pointer enters an element.</td></tr>
+    </table>
+    <pre><code class="language-html">&lt;input type="text"  onchange="validate(this)" /&gt;
+&lt;input type="button" value="Go" onclick="run()" /&gt;
+&lt;form onsubmit="return checkForm();"&gt; ... &lt;/form&gt;</code></pre>
+  </section>
+
+  <!-- ====== 19. onClick ====== -->
+  <section class="topic" id="onclick">
+    <h2><span class="num">19</span>The <code>onClick</code> Event <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>The single most common event: it fires every time the user clicks an element. The value of the attribute is JavaScript code that runs at click time.</p>
+    <pre><code class="language-html">&lt;input type="button"
+       value="Greet me"
+       onclick="document.getElementById('out').innerHTML = 'Hello!';"&gt;
+&lt;p id="out"&gt;&lt;/p&gt;</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — click counter</div>
+      <div class="demo-controls">
+        <button onclick="runClickDemo()">Click me</button>
+        <button class="warn" onclick="resetClick()">Reset</button>
+      </div>
+      <div class="output" id="clickOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 20. onload ====== -->
+  <section class="topic" id="onload">
+    <h2><span class="num">20</span>The <code>onload</code> Event <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>The <code>onload</code> event fires <strong>after</strong> the page (and its images, styles, etc.) finishes loading. It's the right place to start any code that needs the DOM to be ready.</p>
+    <pre><code class="language-html">&lt;body onload="init()"&gt;
+  &lt;script&gt;
+    function init() {
+      document.getElementById("status").innerHTML = "Page ready!";
+    }
+  &lt;/script&gt;
+  &lt;p id="status"&gt;Loading...&lt;/p&gt;
+&lt;/body&gt;</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — when did this page finish loading?</div>
+      <div class="demo-controls">
+        <button onclick="showOnload()">Show load time</button>
+      </div>
+      <div class="output" id="onloadOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 21. innerHTML ====== -->
+  <section class="topic" id="innerhtml">
+    <h2><span class="num">21</span>The <code>innerHTML</code> Property <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>Every element has an <code>innerHTML</code> property that reads or writes the HTML inside it. This is the modern replacement for <code>document.write()</code>.</p>
+    <pre><code class="language-javascript">// Read:
+var current = document.getElementById("box").innerHTML;
+
+// Write:
+document.getElementById("box").innerHTML =
+  "&lt;strong&gt;Updated!&lt;/strong&gt; The time is " + new Date().toLocaleTimeString();</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — update content</div>
+      <div class="demo-controls">
+        <input type="text" id="htmlInput" placeholder="type some text (HTML allowed)" />
+        <button onclick="runInnerHTML()">Set innerHTML</button>
+        <button class="warn" onclick="clearInnerHTML()">Clear</button>
+      </div>
+      <div class="output" id="htmlOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 22. getElementById ====== -->
+  <section class="topic" id="getelementbyid">
+    <h2><span class="num">22</span><code>document.getElementById()</code> <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>To work with a specific HTML element from JavaScript, give it an <code>id</code> attribute and look it up with <code>document.getElementById("the-id")</code>. The result is the element object — you can then read or change its properties.</p>
+    <pre><code class="language-html">&lt;p id="msg"&gt;Original text&lt;/p&gt;
+&lt;input type="button" value="Change"
+       onclick="document.getElementById('msg').innerHTML = 'Changed!';"&gt;</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — manipulate this paragraph</div>
+      <p id="domTarget" style="padding:0.6rem;background:var(--surface0);border-radius:6px;">
+        Original paragraph text. Try the buttons below.
+      </p>
+      <div class="demo-controls">
+        <button onclick="domChangeText()">Change text</button>
+        <button class="alt" onclick="domChangeColor()">Change color</button>
+        <button class="warn" onclick="domReset()">Reset</button>
+      </div>
+      <div class="output" id="domOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 23. External JS ====== -->
+  <section class="topic" id="external-js">
+    <h2><span class="num">23</span>External <code>.js</code> Files <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>For anything beyond a few lines, JavaScript should live in its own <code>.js</code> file and be linked into the HTML. This keeps code reusable across pages and easier to maintain.</p>
+    <pre><code class="language-html">&lt;!-- index.html --&gt;
+&lt;head&gt;
+  &lt;script src="scripts/app.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body onload="init()"&gt;
+  &lt;input type="button" value="Run" onclick="doStuff()"&gt;
+&lt;/body&gt;</code></pre>
+    <pre><code class="language-javascript">// scripts/app.js  — no &lt;script&gt; tags inside the file!
+function init() {
+  console.log("App ready");
+}
+function doStuff() {
+  document.getElementById("out").innerHTML = "Hi from external file";
+}</code></pre>
+  </section>
+
+  <!-- ====== 24. Form data ====== -->
+  <section class="topic" id="form-data">
+    <h2><span class="num">24</span>Reading Form Data <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>The classic syntax to read a form field is <code>document.<em>formName</em>.<em>fieldName</em>.value</code>. Each form and each input must have a <code>name</code> attribute.</p>
+    <pre><code class="language-html">&lt;form name="signup"&gt;
+  &lt;input type="text" name="user"  /&gt;
+  &lt;input type="text" name="email" /&gt;
+  &lt;input type="button" value="Read"
+         onclick="readForm()"&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+  function readForm() {
+    var u = document.signup.user.value;
+    var e = document.signup.email.value;
+    document.getElementById("out").innerHTML = u + " — " + e;
+  }
+&lt;/script&gt;</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — read from this mini form</div>
+      <form name="signup" onsubmit="return false;" style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+        <input type="text" name="user"  placeholder="username" />
+        <input type="text" name="email" placeholder="email" />
+        <button type="button" onclick="readForm()">Read values</button>
+      </form>
+      <div class="output" id="formOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 25. Form type conversion ====== -->
+  <section class="topic" id="form-conversion">
+    <h2><span class="num">25</span>Type Conversion When Reading Forms <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>Form values always arrive as <strong>strings</strong>, even if the field is <code>type="number"</code>. Convert them with <code>parseInt()</code> or <code>parseFloat()</code> before doing math — otherwise <code>+</code> will concatenate instead of add.</p>
+    <pre><code class="language-javascript">function addNumbers() {
+  var a = document.calc.a.value;            // "5"   (string!)
+  var b = document.calc.b.value;            // "3"
+  var wrong = a + b;                         // "53"
+  var right = parseInt(a) + parseInt(b);     // 8
+  document.getElementById("res").innerHTML =
+    "Wrong: " + wrong + "  |  Right: " + right;
+}</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — compare with &amp; without conversion</div>
+      <form name="calc" onsubmit="return false;" style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+        <input type="text" name="a" placeholder="a (try 5)" />
+        <input type="text" name="b" placeholder="b (try 3)" />
+        <button type="button" onclick="addRaw()">a + b (raw)</button>
+        <button type="button" class="alt" onclick="addParsed()">parseInt(a) + parseInt(b)</button>
+      </form>
+      <div class="output" id="convOutput"></div>
+    </div>
+  </section>
+
+  <!-- ====== 26. Date object ====== -->
+  <section class="topic" id="date-object">
+    <h2><span class="num">26</span>The Date Object <span class="topic-tag tag-dom">DOM</span></h2>
+    <p>The <code>Date</code> object represents a single point in time. <code>new Date()</code> with no arguments gives the current date and time. It provides many getter methods.</p>
+    <pre><code class="language-javascript">var now = new Date();
+
+now.getFullYear();      // 2026
+now.getMonth();         // 0–11   (January is 0!)
+now.getDate();          // 1–31   day of the month
+now.getDay();           // 0–6    day of the week (Sun=0)
+now.getHours();         // 0–23
+now.getMinutes();       // 0–59
+now.getSeconds();       // 0–59
+now.toLocaleString();   // human-readable string</code></pre>
+
+    <div class="demo">
+      <div class="demo-title">▶ Live demo — current date &amp; time</div>
+      <div class="demo-controls">
+        <button onclick="runDate()">Show now</button>
+        <button class="alt" onclick="startClock()">Start live clock</button>
+        <button class="warn" onclick="stopClock()">Stop clock</button>
+      </div>
+      <div class="output" id="dateOutput"></div>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer class="page-footer">
+  <div><strong>Khaled Sokkar</strong> — Teaching Assistant at FCAI &amp; Offensive Security Engineer</div>
+  <div class="sub">JavaScript Kickstart Guide · Introduction to Web Technology · 2026</div>
+</footer>
+
+<script>
+/* ============================================================
+   Highlight.js init
+   ============================================================ */
+hljs.highlightAll();
+
+/* ============================================================
+   Sidebar — IntersectionObserver active-link highlighting
+   ============================================================ */
+(function setupSidebarHighlighting() {
+  var links    = document.querySelectorAll('aside.sidebar a');
+  var sections = document.querySelectorAll('section.topic');
+  var linkMap  = {};
+  links.forEach(function (a) {
+    linkMap[a.getAttribute('href').slice(1)] = a;
+  });
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var link = linkMap[e.target.id];
+      if (!link) return;
+      if (e.isIntersecting) {
+        // Clear all, set this one
+        links.forEach(function (l) { l.classList.remove('active'); });
+        link.classList.add('active');
+      }
+    });
+  }, {
+    rootMargin: '-20% 0px -70% 0px',   // section becomes "active" when near the top
+    threshold:  0
+  });
+
+  sections.forEach(function (s) { observer.observe(s); });
+})();
+
+/* ============================================================
+   Mobile sidebar toggle
+   ============================================================ */
+(function setupSidebarToggle() {
+  var btn = document.getElementById('sidebarToggle');
+  var sb  = document.getElementById('sidebar');
+  btn.addEventListener('click', function () { sb.classList.toggle('open'); });
+  sb.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A' && window.innerWidth <= 900) {
+      sb.classList.remove('open');
+    }
+  });
+})();
+
+/* ============================================================
+   Output helpers — write into the styled .output divs
+   (no alert/confirm/prompt anywhere)
+   ============================================================ */
+function escapeHTML(s) {
+  return String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function setOut(id, html) {
+  document.getElementById(id).innerHTML = html;
+}
+function appendOut(id, html) {
+  document.getElementById(id).innerHTML += html;
+}
+
+/* ============================================================
+   10 · Functions — sumAll demo
+   ============================================================ */
+function runSumAll() {
+  var raw   = document.getElementById('sumInput').value.trim();
+  if (!raw) { setOut('sumOutput', '<span class="info">Enter some comma-separated numbers first.</span>'); return; }
+  var parts = raw.split(',').map(function (s) { return parseFloat(s); });
+  if (parts.some(isNaN)) { setOut('sumOutput', '<span class="err">✘ One of the values is not a number.</span>'); return; }
+  var total = parts.reduce(function (a, b) { return a + b; }, 0);
+  setOut('sumOutput',
+    '<span class="label">arguments</span> = [' + parts.join(', ') + ']<br>' +
+    '<span class="label">sumAll(...)</span>  = <span class="num">' + total + '</span>'
+  );
+}
+
+/* ============================================================
+   11 · Math object
+   ============================================================ */
+function runDieRoll() {
+  var r = Math.floor(Math.random() * 6) + 1;
+  setOut('mathOutput',
+    '<span class="label">Math.floor(Math.random() * 6) + 1</span> → <span class="num">' + r + '</span>'
+  );
+}
+function runMathDemo() {
+  setOut('mathOutput',
+    '<span class="label">Math.sqrt(25)</span>     = <span class="num">' + Math.sqrt(25) + '</span><br>' +
+    '<span class="label">Math.max(3,9,5)</span>   = <span class="num">' + Math.max(3, 9, 5) + '</span><br>' +
+    '<span class="label">Math.pow(2,10)</span>    = <span class="num">' + Math.pow(2, 10) + '</span><br>' +
+    '<span class="label">Math.round(4.6)</span>   = <span class="num">' + Math.round(4.6) + '</span><br>' +
+    '<span class="label">Math.floor(4.9)</span>   = <span class="num">' + Math.floor(4.9) + '</span><br>' +
+    '<span class="label">Math.random()</span>     = <span class="num">' + Math.random().toFixed(4) + '</span>'
+  );
+}
+
+/* ============================================================
+   12 · If statements — grade classifier
+   ============================================================ */
+function runGrade() {
+  var g = parseInt(document.getElementById('gradeInput').value, 10);
+  if (isNaN(g)) { setOut('gradeOutput', '<span class="err">✘ Please enter a number.</span>'); return; }
+  var letter;
+  if      (g >= 90) letter = 'A';
+  else if (g >= 80) letter = 'B';
+  else if (g >= 70) letter = 'C';
+  else if (g >= 60) letter = 'D';
+  else              letter = 'F';
+  setOut('gradeOutput',
+    '<span class="label">grade</span> = <span class="num">' + g + '</span> → <span class="str">' + letter + '</span>'
+  );
+}
+
+/* ============================================================
+   13 · Logical operators
+   ============================================================ */
+function runLogic(hasID) {
+  var age = parseInt(document.getElementById('ageInput').value, 10);
+  if (isNaN(age)) { setOut('logicOutput', '<span class="err">✘ Please enter an age.</span>'); return; }
+  var allowed = age >= 18 && hasID;
+  setOut('logicOutput',
+    '<span class="label">age &gt;= 18</span>      = <span class="num">' + (age >= 18) + '</span><br>' +
+    '<span class="label">hasID</span>          = <span class="num">' + hasID + '</span><br>' +
+    '<span class="label">age&gt;=18 &amp;&amp; hasID</span> = <span class="num">' + allowed + '</span><br>' +
+    (allowed ? '<span class="str">✓ Entry granted.</span>' : '<span class="err">✘ Entry denied.</span>')
+  );
+}
+
+/* ============================================================
+   14 · Popup boxes — SIMULATED (no real alert/confirm/prompt)
+   ============================================================ */
+function simAlert() {
+  setOut('popupOutput', '<span class="info">// alert("Welcome!")</span>');
+  document.getElementById('popupArea').innerHTML =
+    '<div class="fake-popup">' +
+      '<div class="pp-title">⚠ alert()</div>' +
+      'Welcome!' +
+      '<div class="pp-actions"><button onclick="closePopup(true)">OK</button></div>' +
+    '</div>';
+}
+function simConfirm() {
+  setOut('popupOutput', '<span class="info">// var ok = confirm("Delete this file?")</span>');
+  document.getElementById('popupArea').innerHTML =
+    '<div class="fake-popup">' +
+      '<div class="pp-title">❓ confirm()</div>' +
+      'Delete this file?' +
+      '<div class="pp-actions">' +
+        '<button onclick="closePopup(true)">OK</button>' +
+        '<button class="warn" onclick="closePopup(false)">Cancel</button>' +
+      '</div>' +
+    '</div>';
+}
+function simPrompt() {
+  setOut('popupOutput', '<span class="info">// var name = prompt("Your name?", "Guest")</span>');
+  document.getElementById('popupArea').innerHTML =
+    '<div class="fake-popup">' +
+      '<div class="pp-title">✎ prompt()</div>' +
+      'Your name?<br>' +
+      '<input type="text" id="promptVal" value="Guest" style="margin-top:0.5rem;width:100%;">' +
+      '<div class="pp-actions">' +
+        '<button onclick="closePopupPrompt(true)">OK</button>' +
+        '<button class="warn" onclick="closePopupPrompt(false)">Cancel</button>' +
+      '</div>' +
+    '</div>';
+}
+function closePopup(value) {
+  document.getElementById('popupArea').innerHTML = '';
+  appendOut('popupOutput',
+    '<br><span class="label">returned</span> → <span class="num">' + value + '</span>'
+  );
+}
+function closePopupPrompt(ok) {
+  var val = document.getElementById('promptVal').value;
+  document.getElementById('popupArea').innerHTML = '';
+  if (ok) {
+    appendOut('popupOutput',
+      '<br><span class="label">returned</span> → <span class="str">"' + escapeHTML(val) + '"</span>'
+    );
+  } else {
+    appendOut('popupOutput', '<br><span class="label">returned</span> → <span class="num">null</span>');
+  }
+}
+
+/* ============================================================
+   15 · String operations
+   ============================================================ */
+function runStringDemo() {
+  var a = document.getElementById('strA').value;
+  var b = document.getElementById('strB').value;
+  var na = parseInt(a, 10);
+  var nb = parseInt(b, 10);
+  if (isNaN(na) || isNaN(nb)) {
+    setOut('strOutput',
+      '<span class="err">✘ parseInt("' + escapeHTML(a) + '") = ' + na + '<br>' +
+      'parseInt("' + escapeHTML(b) + '") = ' + nb + '</span>'
+    );
+    return;
+  }
+  setOut('strOutput',
+    '<span class="label">parseInt("' + escapeHTML(a) + '")</span> + ' +
+    '<span class="label">parseInt("' + escapeHTML(b) + '")</span> = <span class="num">' + (na + nb) + '</span>'
+  );
+}
+function runConcatDemo() {
+  var a = document.getElementById('strA').value;
+  var b = document.getElementById('strB').value;
+  setOut('strOutput',
+    '<span class="label">"' + escapeHTML(a) + '" + "' + escapeHTML(b) + '"</span> = ' +
+    '<span class="str">"' + escapeHTML(a + b) + '"</span>'
+  );
+}
+
+/* ============================================================
+   16 · Loops
+   ============================================================ */
+function runLoop(kind) {
+  var n = parseInt(document.getElementById('loopN').value, 10);
+  if (isNaN(n) || n < 1) { setOut('loopOutput', '<span class="err">✘ Enter a positive number.</span>'); return; }
+  if (n > 50) n = 50;   // safety cap so the page never freezes
+  var parts = [];
+  if (kind === 'for') {
+    for (var i = 1; i <= n; i++) parts.push(i);
+  } else if (kind === 'while') {
+    var w = 1;
+    while (w <= n) { parts.push(w); w++; }
+  } else {
+    var k = 1;
+    do { parts.push(k); k++; } while (k <= n);
+  }
+  setOut('loopOutput',
+    '<span class="label">' + kind + '</span> → ' + parts.map(function (p) {
+      return '<span class="num">' + p + '</span>';
+    }).join(' ')
+  );
+}
+
+/* ============================================================
+   19 · onClick — counter
+   ============================================================ */
+var __clicks = 0;
+function runClickDemo() {
+  __clicks++;
+  setOut('clickOutput',
+    '<span class="label">clicks</span> = <span class="num">' + __clicks + '</span>'
+  );
+}
+function resetClick() {
+  __clicks = 0;
+  setOut('clickOutput', '<span class="info">counter reset</span>');
+}
+
+/* ============================================================
+   20 · onload — record when the page finished loading
+   ============================================================ */
+var __pageLoadTime = null;
+window.addEventListener('load', function () {
+  __pageLoadTime = new Date();
+});
+function showOnload() {
+  if (!__pageLoadTime) {
+    setOut('onloadOutput', '<span class="info">page is still loading…</span>');
+    return;
+  }
+  var ago = ((new Date() - __pageLoadTime) / 1000).toFixed(1);
+  setOut('onloadOutput',
+    '<span class="label">window.onload fired at</span> ' +
+    '<span class="str">' + __pageLoadTime.toLocaleTimeString() + '</span><br>' +
+    '<span class="label">that was</span> <span class="num">' + ago + 's</span> ago'
+  );
+}
+
+/* ============================================================
+   21 · innerHTML
+   ============================================================ */
+function runInnerHTML() {
+  var v = document.getElementById('htmlInput').value;
+  if (!v) v = '<em>(empty)</em>';
+  // Intentionally demonstrating innerHTML — content stays inside our demo box.
+  document.getElementById('htmlOutput').innerHTML =
+    '<span class="label">// element.innerHTML = ...</span><br>' + v;
+}
+function clearInnerHTML() {
+  setOut('htmlOutput', '');
+}
+
+/* ============================================================
+   22 · getElementById — manipulate a paragraph
+   ============================================================ */
+var __domOriginalHTML  = null;
+var __domOriginalColor = null;
+function captureDom() {
+  if (__domOriginalHTML === null) {
+    var el = document.getElementById('domTarget');
+    __domOriginalHTML  = el.innerHTML;
+    __domOriginalColor = el.style.color;
+  }
+}
+function domChangeText() {
+  captureDom();
+  var el = document.getElementById('domTarget');
+  el.innerHTML = 'Text was changed at ' + new Date().toLocaleTimeString();
+  setOut('domOutput', '<span class="label">getElementById("domTarget").innerHTML = ...</span>');
+}
+function domChangeColor() {
+  captureDom();
+  var palette = ['#f38ba8', '#a6e3a1', '#89b4fa', '#fab387', '#cba6f7', '#94e2d5'];
+  var c = palette[Math.floor(Math.random() * palette.length)];
+  document.getElementById('domTarget').style.color = c;
+  setOut('domOutput',
+    '<span class="label">getElementById("domTarget").style.color</span> = <span class="str">' + c + '</span>'
+  );
+}
+function domReset() {
+  if (__domOriginalHTML === null) return;
+  var el = document.getElementById('domTarget');
+  el.innerHTML    = __domOriginalHTML;
+  el.style.color  = __domOriginalColor;
+  setOut('domOutput', '<span class="info">// reset</span>');
+}
+
+/* ============================================================
+   24 · Reading form data
+   ============================================================ */
+function readForm() {
+  var u = document.signup.user.value;
+  var e = document.signup.email.value;
+  setOut('formOutput',
+    '<span class="label">document.signup.user.value</span>  = <span class="str">"' + escapeHTML(u) + '"</span><br>' +
+    '<span class="label">document.signup.email.value</span> = <span class="str">"' + escapeHTML(e) + '"</span>'
+  );
+}
+
+/* ============================================================
+   25 · Form type conversion
+   ============================================================ */
+function addRaw() {
+  var a = document.calc.a.value;
+  var b = document.calc.b.value;
+  setOut('convOutput',
+    '<span class="label">a + b</span> = <span class="str">"' + escapeHTML(a + b) + '"</span>' +
+    ' <span class="info">// string concatenation</span>'
+  );
+}
+function addParsed() {
+  var a = document.calc.a.value;
+  var b = document.calc.b.value;
+  var na = parseInt(a, 10);
+  var nb = parseInt(b, 10);
+  if (isNaN(na) || isNaN(nb)) {
+    setOut('convOutput', '<span class="err">✘ NaN — one of the values is not a number.</span>');
+    return;
+  }
+  setOut('convOutput',
+    '<span class="label">parseInt(a) + parseInt(b)</span> = <span class="num">' + (na + nb) + '</span>'
+  );
+}
+
+/* ============================================================
+   26 · Date object — show now + live clock
+   ============================================================ */
+function dateLines(d) {
+  return '<span class="label">getFullYear()</span> = <span class="num">' + d.getFullYear() + '</span><br>' +
+         '<span class="label">getMonth()</span>    = <span class="num">' + d.getMonth()    + '</span> (0-based)<br>' +
+         '<span class="label">getDate()</span>     = <span class="num">' + d.getDate()     + '</span><br>' +
+         '<span class="label">getDay()</span>      = <span class="num">' + d.getDay()      + '</span><br>' +
+         '<span class="label">getHours()</span>    = <span class="num">' + d.getHours()    + '</span><br>' +
+         '<span class="label">getMinutes()</span>  = <span class="num">' + d.getMinutes()  + '</span><br>' +
+         '<span class="label">getSeconds()</span>  = <span class="num">' + d.getSeconds()  + '</span><br>' +
+         '<span class="label">toLocaleString()</span> = <span class="str">' + escapeHTML(d.toLocaleString()) + '</span>';
+}
+function runDate() {
+  setOut('dateOutput', dateLines(new Date()));
+}
+var __clockInterval = null;
+function startClock() {
+  stopClock();
+  __clockInterval = setInterval(function () {
+    setOut('dateOutput',
+      '<span class="info">// live — updating every second</span><br>' + dateLines(new Date())
+    );
+  }, 1000);
+}
+function stopClock() {
+  if (__clockInterval) {
+    clearInterval(__clockInterval);
+    __clockInterval = null;
+    appendOut('dateOutput', '<br><span class="info">// clock stopped</span>');
+  }
+}
+</script>
+
+</body>
+</html>
